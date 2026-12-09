@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formularios de permisos TIC'S</title>
+<meta name="claude:search" content="Generador de formularios de permisos e ingreso de personal para un departamento de TI hospitalario. Se llenan datos personales, bancarios y se marcan con visto o X los permisos de cada sistema y las puertas de control de acceso, y se genera un PDF listo para firmar. Parecido a una ficha de alta de usuario o formulario de accesos.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formulario institucional, claro y sobrio
+   IDEA: los formularios de TIC'S en pantalla, uno por sistema, listos para firmar
+   PICTURE: el formulario mismo; casillas grandes agrupadas como en el papel y recuadros de firma táctil
+   COLOUR and TYPE: azul marino Medilab #1F3864, azul #2557a7, rojo #d6312b; Schibsted Grotesk
+   LAYOUT: pestañas por sistema, secciones numeradas en una columna, barra fija de acciones */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0c1220);--card:light-dark(#fff,#141c2e);--ink:light-dark(#141a26,#e8ecf4);--mut:light-dark(#5b6476,#9aa4b8);--line:light-dark(#d9dee8,#26314a);--navy:#1F3864;--blue:light-dark(#2557a7,#7ea6ec);--red:#d6312b;--sel:light-dark(#e6eefb,#1d2d4f);--xsel:light-dark(#fdeceb,#3a1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:130px}
+h2{font-size:20px;margin:0 0 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-weight:400;color:var(--mut);font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:22px 0 0}
+.top .head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.logo{background:#fff;border-radius:10px;padding:10px 14px;display:flex}
+.logo img{height:40px;display:block}
+.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.8}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:20px;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;opacity:.75;font-weight:600;white-space:nowrap}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a small{font-weight:400;opacity:.8}
+</style>
+<header class="top"><div class="wrap">
+  <div class="head">
+    <div class="logo"><img src="logo.png" alt="Medilab"></div>
+    <div><h1>Formularios de permisos</h1><p>TIC'S · Departamento de Tecnologías de la Información y Comunicación</p></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sistemas"></nav>
+</div></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .full{grid-column:1/-1}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label.f input,label.f textarea{margin-top:4px}
+.inl{display:flex;gap:8px;margin-top:4px}
+.inl input{margin:0}
+.inl button{flex:none}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<form id="frm" autocomplete="off" onsubmit="return false">
+<section class="card">
+  <h2>1. Información general <small>se comparte entre todos los formularios</small></h2>
+  <div class="grid">
+    <label class="f">Área solicitante<input id="area" list="h-area" placeholder="Ej.: Contabilidad"></label>
+    <label class="f">Nombre del solicitante<input id="solNombre" list="h-solNombre" placeholder="Ej.: Ing. Nombre Apellido"></label>
+    <label class="f">Cargo del solicitante<input id="solCargo" list="h-solCargo"></label>
+    <label class="f">Fecha y hora de solicitud<span class="inl"><input id="fecha" type="datetime-local"><button type="button" id="ahora">Ahora</button></span></label>
+    <label class="f full">Motivo para habilitar los permisos<textarea id="motivo" rows="2" placeholder="Ej.: Cambio de cargo, nuevo ingreso…"></textarea></label>
+  </div>
+</section>
+<section class="card">
+  <h2>2. Colaborador para habilitar permisos</h2>
+  <div class="grid">
+    <label class="f">Nombre del colaborador<input id="colNombre"></label>
+    <label class="f">Cargo del colaborador<input id="colCargo" list="h-colCargo"></label>
+  </div>
+</section>
+<div id="hist"></div>
+
+<style>
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:4px}
+.opt{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink);font-weight:600}
+.opt input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none}
+.opt:has(input:checked){background:var(--sel);border-color:var(--blue)}
+.sys{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.sys>label{display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;background:var(--card)}
+.sys>label input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.sys>label b{font-size:18px;display:block}
+.sys>label small{color:var(--mut);font-size:14px}
+.sys:has(>label input:checked){border-color:var(--blue)}
+.sys:has(>label input:checked)>label{background:var(--sel)}
+.sys.off{opacity:.55}.sys.off>label{cursor:not-allowed}
+.sys .body{padding:4px 16px 8px;border-top:1px solid var(--line);background:var(--bg)}
+.sys .body .card{margin:12px 0}
+.lock{font-size:13px;color:var(--red);font-weight:600}
+</style>
+<div id="ing"></div>
+
+<style>
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px;user-select:none;text-align:start;width:100%;background:var(--card)}
+.bx{width:22px;height:22px;flex:none;border:2px solid var(--mut);border-radius:4px;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1}
+.ck[data-m=v]{background:var(--sel);border-color:var(--blue)}
+.ck[data-m=v] .bx{background:var(--blue);border-color:var(--blue);color:#fff}
+.ck[data-m=v] .bx::after{content:"✓"}
+.ck[data-m=x]{background:var(--xsel);border-color:var(--red)}
+.ck[data-m=x] .bx{background:var(--red);border-color:var(--red);color:#fff}
+.ck[data-m=x] .bx::after{content:"✕"}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.tools button{min-height:36px;font-size:14px}
+.tools input{max-width:300px;padding:7px 12px}
+.mods{columns:3 270px;column-gap:14px}
+.grp{break-inside:avoid;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 14px}
+.grp header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.grp h3{margin:0;font-size:17px}
+.grp header button{min-height:32px;font-size:13px;padding:0 10px}
+.grp .ck{border:0;min-height:36px;padding:2px 6px;border-radius:6px}
+.hide{display:none!important}
+.cnt{font-size:13px;color:var(--blue);font-weight:600}
+.ck small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.ck.d{align-items:flex-start;padding-block:10px}
+.desc{margin:18px 0 0;padding:12px 16px;border-left:4px solid var(--navy);background:var(--card);border-radius:0 8px 8px 0;font-size:15px}
+.note{font-size:14px;color:var(--mut);margin:-6px 0 12px}
+.soon{text-align:center;padding:48px 20px}
+.soon h2{justify-content:center}
+@media(max-width:600px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.ck{font-size:13px;gap:8px}}
+</style>
+<div id="secs"></div>
+
+<style>
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sig{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sig h3{margin:0;font-size:16px}
+.pad{position:relative;height:170px;border:1.5px dashed var(--mut);border-radius:8px;background:#fff;touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;border-radius:8px}
+.sello{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.sello img{height:48px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.sello label{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink);font-size:14px}
+.sello input{display:none}
+.pad span{position:absolute;left:10px;bottom:8px;font-size:13px;color:#8a93a5;pointer-events:none}
+.pad.has span{display:none}
+.sigrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.sigrow button{min-height:36px;font-size:14px}
+@media(max-width:900px){.sigs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="card" id="firmas">
+  <h2><span><span id="nFirmas">6</span>. Firmas</span> <small>se firma a mano en el documento impreso</small></h2>
+  <label class="opt" style="max-width:320px;margin:-4px 0 14px"><input type="checkbox" id="tactil">Firmar en pantalla (tablet)</label>
+  <div class="sigs" id="sigs"></div>
+  <div class="grid" style="margin-top:14px">
+    <label class="f full">Observaciones (opcional)<textarea id="obs" rows="2"></textarea></label>
+  </div>
+</section>
+</form>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgb(0 0 0/.08);z-index:5}
+.bar .wrap{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar .sum{flex:1 1 150px;font-size:13px;color:var(--mut);min-width:0;line-height:1.35}
+.bar .sum b{color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:56px;font-weight:700;font-size:18px}
+.seg button[aria-pressed=true].v{background:var(--blue);color:#fff}
+.seg button[aria-pressed=true].x{background:var(--red);color:#fff}
+.mail{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.mail input{width:20px;height:20px;accent-color:var(--blue)}
+.copia{width:230px;padding:8px 10px;font-size:15px!important}
+.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.msg{font-size:14px;width:100%}
+.msg:empty{display:none}
+.msg.err{color:var(--red)}
+.msg.ok{color:#18794e}
+dialog{width:min(1000px,96vw);height:92vh;padding:0;border:0;border-radius:12px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(8 14 28/.6)}
+dialog .dh{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+dialog .dh b{flex:1}
+dialog iframe{width:100%;height:calc(100% - 66px);border:0;background:#888}
+@media(max-width:600px){.copia{flex:1;width:auto;min-width:0}.bar .wrap{gap:8px;padding-block:8px}.bar .sum{display:none}.seg button{min-width:44px}.mail span{display:none}.bar .acts{display:flex;gap:6px;width:100%}.bar .acts button{flex:1;padding:0 6px;font-size:15px}}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="sum" id="sum"></div>
+  <div class="seg" role="group" aria-label="Tipo de marca">
+    <button type="button" class="v" data-mark="v" aria-pressed="true" title="Marcar con visto: habilitar">✓</button>
+    <button type="button" class="x" data-mark="x" aria-pressed="false" title="Marcar con X: quitar / no habilitar">✕</button>
+  </div>
+  <label class="mail" title="Enviar informe por correo"><input type="checkbox" id="enviar" checked>✉<span>&nbsp;Enviar</span></label>
+  <input type="email" id="copia" class="copia" placeholder="Copia a mi correo personal (opcional)" autocomplete="email" multiple>
+  <div class="acts">
+    <button type="button" id="reset">Nuevo</button>
+    <button type="button" id="prev">Vista previa</button>
+    <button type="button" class="pri" id="dl">Generar PDF</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div></div>
+<dialog id="dlg"><div class="dh"><b>Vista previa del formulario</b><button type="button" id="dlDlg" class="pri">Generar PDF</button><button type="button" id="cerrar">Cerrar</button></div><iframe id="frame" title="Vista previa PDF"></iframe></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
