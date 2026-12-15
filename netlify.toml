@@ -1,0 +1,7 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo 'Sitio estático: no requiere compilación'"
+
+[functions]
+  node_bundler = "esbuild"

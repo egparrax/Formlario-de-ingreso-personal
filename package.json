@@ -1,0 +1,11 @@
+{
+  "name": "permisos-tics-medilab",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Generador de formularios de permisos (Mi Médico Plus, Avalab, PACS, ZKTeco, biométrico) con firma táctil, PDF y envío por correo.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
